@@ -5,6 +5,7 @@ import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 
 export async function addCompetitor(formData: FormData) {
+  'use server'
   const supabase = await createClient()
   const url = formData.get('url') as string
   const name = formData.get('name') as string
@@ -41,8 +42,6 @@ export async function addCompetitor(formData: FormData) {
     await processScrape(competitor.id, competitor.url)
   } catch (scrapeError) {
     console.error('Initial scrape failed:', scrapeError)
-    // We don't want to fail the whole action if the initial scrape fails, 
-    // but the user should know.
   }
 
   revalidatePath('/dashboard')
@@ -50,6 +49,7 @@ export async function addCompetitor(formData: FormData) {
 }
 
 export async function refreshCompetitor(competitorId: string, url: string) {
+  'use server'
   try {
     await processScrape(competitorId, url)
     revalidatePath('/dashboard')

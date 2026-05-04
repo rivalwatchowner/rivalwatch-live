@@ -1,11 +1,21 @@
-'use strict'
+'use server'
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { createClient } from '@/utils/supabase/server'
 
+export async function authenticate(formData: FormData) {
+  'use server'
+  const intent = formData.get('intent')
+  if (intent === 'signup') {
+    return signup(formData)
+  }
+  return login(formData)
+}
+
 export async function login(formData: FormData) {
+  'use server'
   const supabase = await createClient()
 
   const email = formData.get('email') as string
@@ -22,6 +32,7 @@ export async function login(formData: FormData) {
 }
 
 export async function signup(formData: FormData) {
+  'use server'
   const supabase = await createClient()
 
   const email = formData.get('email') as string
