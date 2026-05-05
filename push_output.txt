@@ -1,2 +1,0 @@
-remote: Write access to repository not granted.
-fatal: unable to access 'https://github.com/rivalwatchowner/rivalwatch1.git/': The requested URL returned error: 403
