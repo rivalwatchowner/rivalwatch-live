@@ -2,29 +2,34 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-
 import { createClient } from '@/utils/supabase/server'
 
-export async function authenticate(formData: FormData) {
-  'use server'
+export async function authenticate(prevState: any, formData: FormData) {
   const intent = formData.get('intent')
+  
   if (intent === 'signup') {
-    return signup(formData)
+    const result = await signup(formData)
+    if (result?.error) return result
+  } else {
+    const result = await login(formData)
+    if (result?.error) return result
   }
-  return login(formData)
 }
 
 export async function login(formData: FormData) {
-  'use server'
   const supabase = await createClient()
 
   const email = formData.get('email') as string
   const password = formData.get('password') as string
 
+  if (!email || !password) {
+    return { error: 'Email and password are required' }
+  }
+
   const { error } = await supabase.auth.signInWithPassword({ email, password })
 
   if (error) {
-    redirect('/error')
+    return { error: error.message }
   }
 
   revalidatePath('/', 'layout')
@@ -32,16 +37,19 @@ export async function login(formData: FormData) {
 }
 
 export async function signup(formData: FormData) {
-  'use server'
   const supabase = await createClient()
 
   const email = formData.get('email') as string
   const password = formData.get('password') as string
 
+  if (!email || !password) {
+    return { error: 'Email and password are required' }
+  }
+
   const { error } = await supabase.auth.signUp({ email, password })
 
   if (error) {
-    redirect('/error')
+    return { error: error.message }
   }
 
   revalidatePath('/', 'layout')
