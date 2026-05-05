@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { sendWeeklyDigests } from '@/utils/email'
+import { sendDailyDigests } from '@/utils/email'
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization')
@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    await sendWeeklyDigests()
+    await sendDailyDigests()
     return NextResponse.json({ success: true })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })

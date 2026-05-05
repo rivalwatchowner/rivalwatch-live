@@ -26,15 +26,16 @@ export default async function DashboardPage() {
     .select('*', { count: 'exact', head: true })
     .in('competitor_id', competitors?.map(c => c.id) || [])
 
-  // Calculate next digest (Monday 8am)
+  // Calculate next digest (Daily 10am)
   const now = new Date()
-  const nextMonday = new Date()
-  nextMonday.setDate(now.getDate() + (1 + 7 - now.getDay()) % 7)
-  if (nextMonday.getDay() === now.getDay() && now.getHours() >= 8) {
-     nextMonday.setDate(nextMonday.getDate() + 7)
+  const nextDigest = new Date()
+  nextDigest.setHours(10, 0, 0, 0)
+  
+  if (now.getHours() >= 10) {
+    nextDigest.setDate(nextDigest.getDate() + 1)
   }
-  nextMonday.setHours(8, 0, 0, 0)
-  const nextDigestStr = nextMonday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  
+  const nextDigestStr = nextDigest.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 
   return (
     <div className="min-h-screen bg-gray-50 flex">

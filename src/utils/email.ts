@@ -9,7 +9,7 @@ interface CompetitorChange {
   summaries: string[]
 }
 
-export async function sendWeeklyDigests() {
+export async function sendDailyDigests() {
   const supabase = createAdminClient()
   
   // 1. Get all users
@@ -20,8 +20,8 @@ export async function sendWeeklyDigests() {
     return
   }
 
-  const oneWeekAgo = new Date()
-  oneWeekAgo.setDate(oneWeekAgo.getDate() - 7)
+  const oneDayAgo = new Date()
+  oneDayAgo.setDate(oneDayAgo.getDate() - 1)
 
   for (const user of users) {
     if (!user.email) continue
@@ -36,13 +36,13 @@ export async function sendWeeklyDigests() {
 
     const userChanges: CompetitorChange[] = []
 
-    // 3. For each competitor, get changes in the last week
+    // 3. For each competitor, get changes in the last 24 hours
     for (const competitor of competitors) {
       const { data: changes, error: changesError } = await supabase
         .from('changes')
         .select('summary, detected_at')
         .eq('competitor_id', competitor.id)
-        .gte('detected_at', oneWeekAgo.toISOString())
+        .gte('detected_at', oneDayAgo.toISOString())
         .order('detected_at', { ascending: false })
 
       if (changesError) {
@@ -76,7 +76,7 @@ async function sendEmail(email: string, changes: CompetitorChange[]) {
           .container { max-width: 600px; margin: 0 auto; padding: 20px; }
           .header { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
           .competitor { margin-bottom: 30px; }
-          .competitor-name { font-size: 1.2em; font-weight: bold; color: #4f46e5; }
+          .competitor-name { font-size: 1.2em; font-weight: bold; color: #1e40af; }
           .competitor-url { font-size: 0.9em; color: #666; margin-bottom: 10px; }
           .summary { background: #f9fafb; padding: 15px; border-radius: 8px; border: 1px solid #e5e7eb; }
           .footer { font-size: 0.8em; color: #999; margin-top: 40px; text-align: center; }
@@ -85,8 +85,8 @@ async function sendEmail(email: string, changes: CompetitorChange[]) {
       <body>
         <div class="container">
           <div class="header">
-            <h1>RivalWatch Weekly Digest</h1>
-            <p>Here are the changes detected for your competitors over the last 7 days.</p>
+            <h1 style="color: #1e40af;">RivalWatch Daily Digest</h1>
+            <p>Here are the changes detected for your competitors over the last 24 hours.</p>
           </div>
           
           ${changes.map(c => `
@@ -114,7 +114,7 @@ async function sendEmail(email: string, changes: CompetitorChange[]) {
     const { data, error } = await resend.emails.send({
       from: 'RivalWatch <onboarding@resend.dev>', // Use default onboarding domain if not configured
       to: email,
-      subject: 'Weekly Competitor Update - RivalWatch',
+      subject: 'Daily Competitor Update - RivalWatch',
       html: html,
     })
 
